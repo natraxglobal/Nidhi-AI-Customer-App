@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nidhi AI — Admin Control Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050507;
+      color: #ffffff;
+    }
+    .admin-card {
+      background: #0e0e12;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 1.25rem;
+    }
+    .btn-purple {
+      background: linear-gradient(135deg, #7e22ce 0%, #9333ea 100%);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6">
+  <!-- Admin Passcode Gate -->
+  <div id="adminLoginGate" class="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
+    <div class="admin-card w-full max-w-sm p-6 space-y-4 text-center border border-purple-500/40">
+      <div class="w-14 h-14 mx-auto rounded-2xl btn-purple flex items-center justify-center text-2xl font-black shadow-xl">🛡️</div>
+      <div>
+        <h1 class="text-lg font-black">Nidhi AI — Admin Panel</h1>
+        <p class="text-xs text-zinc-400 mt-1">Natrax.AI Global • Customer &amp; Pro ₹99 Manager</p>
+      </div>
+      <div class="text-left space-y-1">
+        <label class="text-[10px] font-black uppercase text-zinc-400">Admin PIN (Default: 9994)</label>
+        <input id="adminPinInput" type="password" placeholder="Enter Admin PIN" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-sm font-black outline-none focus:border-purple-500" />
+      </div>
+      <button id="adminUnlockBtn" type="button" class="w-full py-3 rounded-xl btn-purple font-black text-xs shadow-lg cursor-pointer">
+        Unlock Admin Dashboard →
+      </button>
+      <p id="adminPinError" class="text-xs text-red-400 font-bold hidden">❌ தவறான Admin PIN!</p>
+    </div>
+  </div>
+
+  <!-- Main Admin Workspace -->
+  <div class="max-w-5xl mx-auto space-y-4">
+    <!-- Top Header -->
+    <header class="admin-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl btn-purple flex items-center justify-center font-black text-lg">👑</div>
+        <div>
+          <h1 class="text-base font-black">Nidhi AI — Admin Control Panel</h1>
+          <p class="text-[11px] text-zinc-400">Company Support: +91 9994241776 • Live Firestore Sync</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="adminConnBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black">CONNECTING...</span>
+        <button id="adminLockBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-black cursor-pointer">🔒 Lock</button>
+      </div>
+    </header>
+
+    <!-- Stats Row -->
+    <section class="grid grid-cols-3 gap-3 text-center">
+      <div class="admin-card p-3.5">
+        <div class="text-[10px] font-bold text-zinc-400 uppercase">Total Customers</div>
+        <div id="statTotalUsers" class="text-2xl font-black mt-1">0</div>
+      </div>
+      <div class="admin-card p-3.5 border-emerald-500/35">
+        <div class="text-[10px] font-bold text-emerald-400 uppercase">👑 Pro Active (₹99)</div>
+        <div id="statProUsers" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+      </div>
+      <div class="admin-card p-3.5">
+        <div class="text-[10px] font-bold text-zinc-400 uppercase">Est. Monthly Revenue</div>
+        <div id="statEstRev" class="text-2xl font-black text-yellow-400 mt-1">₹0</div>
+      </div>
+    </section>
+
+    <!-- Instant 1-Click Pro Activation by Customer ID / UID -->
+    <section class="admin-card p-4 space-y-3 border border-yellow-500/35">
+      <div>
+        <h2 class="text-sm font-black text-yellow-400">⚡ 1-Click Pro ₹99 Activation (By Customer Nidhi ID / UID)</h2>
+        <p class="text-[11px] text-zinc-400 mt-0.5">கஸ்டமர் WhatsApp-ல் அனுப்பும் Nidhi ID அல்லது UID-ஐ இங்கே பேஸ்ட் செய்து Activate அழுத்தினால், அவர்களின் ஆப்பில் உடனே Pro திறந்துவிடும்.</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="directActivateUidInput" type="text" placeholder="Paste Customer Nidhi ID / UID here..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-bold outline-none focus:border-yellow-400" />
+        <button id="directActivateProBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-black font-black text-xs cursor-pointer">
+          ✅ Activate Pro ₹99
+        </button>
+        <button id="directDeactivateProBtn" type="button" class="px-4 py-2.5 rounded-xl bg-red-500/20 text-red-400 border border-red-500/35 font-black text-xs cursor-pointer">
+          Pause Pro
+        </button>
+      </div>
+    </section>
+
+    <!-- Customer Directory List -->
+    <section class="admin-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-black">👥 Registered Nidhi AI Customers</h2>
+        <input id="customerSearchInput" type="text" placeholder="Search name, phone, ID..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-bold outline-none" />
+      </div>
+      <div id="customersTableList" class="space-y-2 max-h-[55vh] overflow-y-auto">
+        <div class="text-xs text-zinc-400 py-6 text-center">Loading customer directory...</div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const fallbackConfig = {
+      apiKey: "AIzaSyC54fexgOn73mgkzmYkw4tf3wD9MN13bYg",
+      authDomain: "nidhi-ai-wealth.firebaseapp.com",
+      projectId: "nidhi-ai-wealth",
+      storageBucket: "nidhi-ai-wealth.firebasestorage.app",
+      messagingSenderId: "382839554923",
+      appId: "1:382839554923:web:3c2397d6ed95c52ebe822e",
+      measurementId: "G-3D4TQCX2TB"
+    };
+
+    const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
+      ? JSON.parse(__firebase_config)
+      : fallbackConfig;
+    const appId = (typeof __app_id !== "undefined" && __app_id)
+      ? __app_id
+      : (firebaseConfig.projectId || "nidhi-ai-wealth");
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allCustomers = [];
+
+    // Admin PIN Gate (Default PIN: 9994)
+    const gate = document.getElementById("adminLoginGate");
+    if (sessionStorage.getItem("NIDHI_ADMIN_UNLOCKED") === "1") {
+      gate.classList.add("hidden");
+    }
+
+    document.getElementById("adminUnlockBtn").addEventListener("click", () => {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === "9994" || pin === "9994241776") {
+        sessionStorage.setItem("NIDHI_ADMIN_UNLOCKED", "1");
+        gate.classList.add("hidden");
+      } else {
+        document.getElementById("adminPinError").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("adminLockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("NIDHI_ADMIN_UNLOCKED");
+      gate.classList.remove("hidden");
+    });
+
+    async function setCustomerProStatus(targetId, makePro) {
+      const cleanId = String(targetId || "").trim();
+      if (!cleanId) return;
+      const nowStr = new Date().toISOString().slice(0, 10);
+
+      // 1. Write to public license registry so customer app unlocks instantly in real time
+      await setDoc(doc(db, "artifacts", appId, "public", "data", "pro_licenses", cleanId), {
+        targetId: cleanId,
+        isPro: Boolean(makePro),
+        plan: "PRO_99",
+        updatedAt: Date.now(),
+        activatedDate: makePro ? nowStr : ""
+      }, { merge: true });
+
+      // 2. Also update public customer directory status
+      await setDoc(doc(db, "artifacts", appId, "public", "data", "customers", cleanId), {
+        isPro: Boolean(makePro),
+        proUpdatedAt: Date.now()
+      }, { merge: true });
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById("customerSearchInput").value || "").toLowerCase().trim();
+      const filtered = allCustomers.filter(c =>
+        String(c.name || "").toLowerCase().includes(q) ||
+        String(c.phone || "").toLowerCase().includes(q) ||
+        String(c.accountId || c.id || "").toLowerCase().includes(q) ||
+        String(c.email || "").toLowerCase().includes(q)
+      );
+
+      const proCount = allCustomers.filter(c => c.isPro).length;
+      document.getElementById("statTotalUsers").textContent = allCustomers.length;
+      document.getElementById("statProUsers").textContent = proCount;
+      document.getElementById("statEstRev").textContent = "₹" + (proCount * 99).toLocaleString("en-IN");
+
+      const listEl = document.getElementById("customersTableList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-zinc-400 py-6 text-center">No customers found yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const cid = c.accountId || c.id;
+        return `
+          <div class="p-3 rounded-xl bg-zinc-900/90 border ${c.isPro ? "border-emerald-500/40" : "border-white/10"} flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-black">${c.name || "Nidhi Customer"}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-black ${c.isPro ? "bg-emerald-500/20 text-emerald-400" : "bg-zinc-700 text-zinc-300"}">
+                  ${c.isPro ? "👑 PRO ₹99" : "FREE"}
+                </span>
+              </div>
+              <div class="text-[10.5px] text-zinc-400 mt-0.5">
+                ID: <strong class="text-white select-all">${cid}</strong> ${c.phone ? `• 📱 +91 ${c.phone}` : ""} ${c.email ? `• ${c.email}` : ""}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${c.isPro
+                ? `<button type="button" data-toggle-cust="${cid}:0" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-400 font-black text-[10.5px] cursor-pointer">Deactivate</button>`
+                : `<button type="button" data-toggle-cust="${cid}:1" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-black text-[10.5px] cursor-pointer">✅ Activate ₹99</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("customerSearchInput").addEventListener("input", renderCustomers);
+
+    document.getElementById("directActivateProBtn").addEventListener("click", async () => {
+      const idVal = document.getElementById("directActivateUidInput").value.trim();
+      if (!idVal) return;
+      await setCustomerProStatus(idVal, true);
+      document.getElementById("directActivateUidInput").value = "";
+    });
+
+    document.getElementById("directDeactivateProBtn").addEventListener("click", async () => {
+      const idVal = document.getElementById("directActivateUidInput").value.trim();
+      if (!idVal) return;
+      await setCustomerProStatus(idVal, false);
+      document.getElementById("directActivateUidInput").value = "";
+    });
+
+    document.addEventListener("click", async e => {
+      const btn = e.target.closest("[data-toggle-cust]");
+      if (!btn) return;
+      const [cid, flag] = btn.getAttribute("data-toggle-cust").split(":");
+      await setCustomerProStatus(cid, flag === "1");
+    });
+
+    (async function initAdmin() {
+      if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+      document.getElementById("adminConnBadge").textContent = "LIVE CONNECTED ✓";
+
+      onSnapshot(
+        collection(db, "artifacts", appId, "public", "data", "customers"),
+        snap => {
+          allCustomers = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+          renderCustomers();
+        },
+        err => console.warn("Admin listener:", err?.message || err)
+      );
+    })();
+  </script>
+</body>
+</html>
