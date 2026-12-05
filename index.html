@@ -1797,7 +1797,7 @@
           <div class="dark-tile-fix bg-black/40 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
             <div class="min-w-0 pr-2">
               <div class="text-[9.5px] text-muted font-bold uppercase">Customer Nidhi ID</div>
-              <div id="hubAccountIdText" class="text-[11px] font-black tracking-wider break-all">NIDHI-IND-849201</div>
+              <div id="hubAccountIdText" class="text-xs font-black tracking-wider text-emerald-400">NIDHI-IND-849201</div>
             </div>
             <button id="copyNidhiIdBtn" type="button" class="pill-btn sub-surface px-2.5 py-1 text-[10px] font-black flex-shrink-0">Copy ID</button>
           </div>
@@ -1891,7 +1891,7 @@
             <span class="text-[10px] font-black uppercase text-muted">உங்கள் Nidhi ID (Activation ID):</span>
             <button id="proCopyIdBtn" type="button" class="pill-btn sub-surface px-2 py-0.5 text-[10px] font-black">📋 Copy ID</button>
           </div>
-          <div id="proCustomerIdDisplay" class="text-xs font-black tracking-wider text-emerald-400 break-all">NIDHI-IND-849201</div>
+          <div id="proCustomerIdDisplay" class="text-sm font-black tracking-wider text-emerald-400">NIDHI-IND-849201</div>
           <p class="text-[10px] text-muted">₹99 செலுத்திய பிறகு உங்கள் இந்த ID-க்கு உடனடியாக Pro Access வழங்கப்படும்.</p>
         </div>
 
@@ -1968,6 +1968,26 @@
   <script>
     const STORAGE_KEY = "NIDHI_AI_CUSTOMER_OS_V1";
     const COMPANY_PHONE_NUMBER = "919994241776";
+
+    function generateShortNidhiId(seedStr = "") {
+      if (seedStr) {
+        let hash = 0;
+        for (let i = 0; i < seedStr.length; i++) {
+          hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+          hash |= 0;
+        }
+        const num = 100000 + (Math.abs(hash) % 900000);
+        return `NIDHI-IND-${num}`;
+      }
+      const rnd = Math.floor(100000 + Math.random() * 900000);
+      return `NIDHI-IND-${rnd}`;
+    }
+
+    function ensureShortNidhiId(rawId) {
+      const s = String(rawId || "").trim();
+      if (/^NIDHI-IND-\d{6}$/i.test(s)) return s.toUpperCase();
+      return generateShortNidhiId(s);
+    }
 
     const I18N_DICT = {
       ta: {
@@ -2408,7 +2428,6 @@
     }
 
     function createDefaultState() {
-      const randomAccountNum = Math.floor(100000 + Math.random() * 900000);
       return {
         theme: "dark",
         lang: "ta",
@@ -2441,7 +2460,8 @@
           name: "Nidhi Customer",
           phone: "",
           email: "",
-          accountId: `NIDHI-IND-${randomAccountNum}`,
+          accountId: generateShortNidhiId(),
+          firebaseUid: "",
           avatarUrl: ""
         },
         apiConfig: {
@@ -2512,7 +2532,8 @@
           name: raw.profile?.name || base.profile.name,
           phone: raw.profile?.phone || "",
           email: raw.profile?.email || "",
-          accountId: raw.profile?.accountId || base.profile.accountId,
+          accountId: ensureShortNidhiId(raw.profile?.accountId || base.profile.accountId),
+          firebaseUid: raw.profile?.firebaseUid || "",
           avatarUrl: raw.avatarDataUrl || raw.customAvatar || raw.profile?.avatarUrl || ""
         },
         apiConfig: {
@@ -3872,7 +3893,7 @@
           ? `<div class="text-[11px] text-muted py-2">${t("முதலீடு / சேமிப்பு இல்லை", "No invest / savings entries")}</div>`
           : invSavEntries.map(e => `
             <div class="py-1 flex items-center justify-between gap-1 text-[11px] border-b border-white/5">
-              <div class="truncate"><span class="font-bold">${escapeHtml(e.title)}</span> <span class="text-[9px] text-muted">(${e.type === "investment" ? "INV" : "SAV"} • ${e.date.slice(5)})</span></div>
+              <div class="truncate"><span class="font-bold">${escapeHtml(e.title)}</span> <span class="text-[9.5px] text-muted">(${e.type === "investment" ? "INV" : "SAV"} • ${e.date.slice(5)})</span></div>
               <div class="flex items-center gap-1 flex-shrink-0">
                 <span class="font-black val-highlight">${formatINR(e.amount)}</span>
                 <button type="button" data-del-entry="${e.id}" class="text-red-400 text-[10px] px-1">✕</button>
@@ -4343,7 +4364,8 @@
         }
       }
 
-      const custId = appState.profile?.accountId || "NIDHI-IND-849201";
+      const custId = ensureShortNidhiId(appState.profile?.accountId);
+      appState.profile.accountId = custId;
       const custName = appState.profile?.name || "Nidhi Customer";
       const custPhone = appState.profile?.phone || "";
       const adminPhoneRaw = String(appState.proPlan?.adminPhone || COMPANY_PHONE_NUMBER).replace(/[^0-9]/g, "");
@@ -4598,14 +4620,14 @@
       });
 
       document.getElementById("proCopyIdBtn")?.addEventListener("click", () => {
-        const idTxt = appState.profile?.accountId || "NIDHI-IND-849201";
+        const idTxt = ensureShortNidhiId(appState.profile?.accountId);
         const tmp = document.createElement("textarea");
         tmp.value = idTxt;
         document.body.appendChild(tmp);
         tmp.select();
         document.execCommand("copy");
         document.body.removeChild(tmp);
-        showToast(t("📋 உங்கள் Nidhi ID நகலெடுக்கப்பட்டது!", "📋 Nidhi ID Copied!"));
+        showToast(t(`📋 உங்கள் Nidhi ID (${idTxt}) நகலெடுக்கப்பட்டது!`, `📋 Nidhi ID (${idTxt}) Copied!`));
       });
 
       document.getElementById("editAdminContactBtn")?.addEventListener("click", () => {
@@ -4638,10 +4660,10 @@
 
       document.getElementById("activateProCodeBtn")?.addEventListener("click", () => {
         const entered = (document.getElementById("proActivationCodeInput")?.value || "").trim().toUpperCase();
-        const custId = String(appState.profile?.accountId || "").toUpperCase();
-        const shortSuffix = custId.slice(-4);
+        const custId = ensureShortNidhiId(appState.profile?.accountId).toUpperCase();
+        const shortSuffix = custId.slice(-6);
         const customCode = String(appState.proPlan?.customUnlockCode || "").toUpperCase();
-        const validCodes = ["NIDHI99PRO", "NIDHIPRO99", "NIDHI-PRO-99", `PRO-${shortSuffix}`, customCode].filter(Boolean);
+        const validCodes = ["NIDHI99PRO", "NIDHIPRO99", "NIDHI-PRO-99", `PRO-${shortSuffix}`, `PRO-${custId.slice(-4)}`, customCode].filter(Boolean);
 
         if (validCodes.includes(entered)) {
           appState.proPlan.isPro = true;
@@ -4667,7 +4689,8 @@
         document.getElementById("hubDisplayEmail").textContent = appState.profile?.phone
           ? `+91 ${appState.profile.phone}${appState.profile?.email ? ` • ${appState.profile.email}` : ""}`
           : (appState.profile?.email || "Customer Vault");
-        document.getElementById("hubAccountIdText").textContent = appState.profile?.accountId || "NIDHI-IND-849201";
+        appState.profile.accountId = ensureShortNidhiId(appState.profile?.accountId);
+        document.getElementById("hubAccountIdText").textContent = appState.profile.accountId;
         updateOnboardingAndMenuUi();
         profModal.classList.remove("hidden");
         profModal.classList.add("flex");
@@ -4769,14 +4792,14 @@
       document.getElementById("profileCancelBtn")?.addEventListener("click", closeProf);
 
       document.getElementById("copyNidhiIdBtn")?.addEventListener("click", () => {
-        const idTxt = document.getElementById("hubAccountIdText")?.textContent || "NIDHI-IND-849201";
+        const idTxt = ensureShortNidhiId(appState.profile?.accountId);
         const tmp = document.createElement("textarea");
         tmp.value = idTxt;
         document.body.appendChild(tmp);
         tmp.select();
         document.execCommand("copy");
         document.body.removeChild(tmp);
-        showToast(t("📋 Account ID நகலெடுக்கப்பட்டது!", "📋 Account ID Copied!"));
+        showToast(t(`📋 உங்கள் Nidhi ID (${idTxt}) நகலெடுக்கப்பட்டது!`, `📋 Nidhi ID (${idTxt}) Copied!`));
       });
 
       document.getElementById("saveAccountProfileBtn")?.addEventListener("click", () => {
@@ -5348,58 +5371,31 @@
 
     let activeUser = null;
     let unsubscribeSnapshot = null;
+    let unsubscribeLicenseShort = null;
+    let unsubscribeLicenseUid = null;
     let isApplyingRemoteSnapshot = false;
     let cloudPushDebounceTimer = null;
 
     function updateGoogleSyncUi(user) {
       const statusTag = document.getElementById("cloudSyncStatusTag");
-      const apiBadge = document.getElementById("apiSyncStatusBadge");
-      const googleBadge = document.getElementById("googleSyncBadge");
-      const signedInBox = document.getElementById("googleSignedInBox");
-      const signInBtn = document.getElementById("googleSignInBtn");
-      const userNameEl = document.getElementById("googleUserName");
-      const userEmailEl = document.getElementById("googleUserEmail");
-      const userPhotoEl = document.getElementById("googleUserPhoto");
       const idTextEl = document.getElementById("hubAccountIdText");
       const menuStatusText = document.getElementById("menuAccountStatusText");
+
+      const shortId = ensureShortNidhiId(appState.profile?.accountId || user?.uid);
+      appState.profile.accountId = shortId;
+      if (user?.uid) appState.profile.firebaseUid = user.uid;
 
       const isGoogleUser = Boolean(user && !user.isAnonymous && user.providerData?.some(p => p.providerId === "google.com"));
 
       if (isGoogleUser) {
         const firstName = (user.displayName || "Google").split(" ")[0];
         if (statusTag) statusTag.textContent = `CLOUD SYNCED • ${user.email || firstName}`;
-        if (apiBadge) apiBadge.textContent = "GOOGLE LIVE SYNC";
         if (menuStatusText) menuStatusText.textContent = "Cloud Synced • Active";
-        if (googleBadge) {
-          googleBadge.textContent = "SYNCED ✓";
-          googleBadge.className = "px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9.5px] font-black";
-        }
-        if (signedInBox) {
-          signedInBox.classList.remove("hidden");
-          signedInBox.classList.add("flex");
-        }
-        if (signInBtn) signInBtn.classList.add("hidden");
-        if (userNameEl) userNameEl.textContent = user.displayName || "Google Account";
-        if (userEmailEl) userEmailEl.textContent = user.email || user.uid;
-        if (userPhotoEl && user.photoURL) {
-          userPhotoEl.src = user.photoURL;
-          userPhotoEl.classList.remove("hidden");
-        }
-        if (idTextEl) idTextEl.textContent = user.uid;
       } else {
-        if (statusTag) statusTag.textContent = user ? "NIDHI AI • CLOUD READY" : "NIDHI AI • LOCAL VAULT";
+        if (statusTag) statusTag.textContent = user ? `ID: ${shortId} • CLOUD READY` : `ID: ${shortId}`;
         if (menuStatusText) menuStatusText.textContent = "Active Account";
-        if (googleBadge) {
-          googleBadge.textContent = "GUEST SYNC";
-          googleBadge.className = "px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 text-[9.5px] font-black";
-        }
-        if (signedInBox) {
-          signedInBox.classList.add("hidden");
-          signedInBox.classList.remove("flex");
-        }
-        if (signInBtn) signInBtn.classList.remove("hidden");
-        if (idTextEl && user) idTextEl.textContent = user.uid;
       }
+      if (idTextEl) idTextEl.textContent = shortId;
     }
 
     function getUserStateDocRef(uid) {
@@ -5410,12 +5406,15 @@
       if (!activeUser || isApplyingRemoteSnapshot) return;
       try {
         const cleanPayload = JSON.parse(JSON.stringify(stateObj));
+        const shortId = ensureShortNidhiId(cleanPayload.profile?.accountId || activeUser.uid);
+        cleanPayload.profile.accountId = shortId;
+        cleanPayload.profile.firebaseUid = activeUser.uid;
         cleanPayload.__updatedAt = Date.now();
+
         await setDoc(getUserStateDocRef(activeUser.uid), cleanPayload, { merge: true });
 
-        const publicId = cleanPayload.profile?.accountId || activeUser.uid;
-        await setDoc(doc(db, "artifacts", appId, "public", "data", "customers", publicId), {
-          accountId: publicId,
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "customers", shortId), {
+          accountId: shortId,
           uid: activeUser.uid,
           name: cleanPayload.profile?.name || "Nidhi Customer",
           phone: cleanPayload.profile?.phone || "",
@@ -5435,32 +5434,42 @@
       }, 450);
     };
 
-    function subscribeToUserCloudState(user) {
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
+    function applyLicenseSnapshot(licSnap) {
+      if (!licSnap.exists()) return;
+      const lic = licSnap.data();
+      if (typeof lic?.isPro === "boolean" && lic.isPro !== Boolean(appState.proPlan?.isPro)) {
+        appState.proPlan.isPro = lic.isPro;
+        appState.proPlan.activatedAt = lic.activatedDate || TODAY_INFO.dateStr;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateOnboardingAndMenuUi();
+        if (lic.isPro) {
+          closeProSubscriptionModal();
+          launchCelebrationConfetti();
+          showToast(t("👑 Admin மூலம் Nidhi Pro (₹99) செயல்படுத்தப்பட்டது!", "👑 Nidhi Pro (₹99) Activated by Admin!"));
+        }
       }
+    }
+
+    function subscribeToUserCloudState(user) {
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+      if (unsubscribeLicenseShort) { unsubscribeLicenseShort(); unsubscribeLicenseShort = null; }
+      if (unsubscribeLicenseUid) { unsubscribeLicenseUid(); unsubscribeLicenseUid = null; }
       if (!user) return;
 
-      const licenseKey = appState.profile?.accountId || user.uid;
-      onSnapshot(
-        doc(db, "artifacts", appId, "public", "data", "pro_licenses", licenseKey),
-        licSnap => {
-          if (!licSnap.exists()) return;
-          const lic = licSnap.data();
-          if (typeof lic?.isPro === "boolean" && lic.isPro !== Boolean(appState.proPlan?.isPro)) {
-            appState.proPlan.isPro = lic.isPro;
-            appState.proPlan.activatedAt = lic.activatedDate || TODAY_INFO.dateStr;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            updateOnboardingAndMenuUi();
-            if (lic.isPro) {
-              closeProSubscriptionModal();
-              launchCelebrationConfetti();
-              showToast(t("👑 Admin மூலம் Nidhi Pro (₹99) செயல்படுத்தப்பட்டது!", "👑 Nidhi Pro (₹99) Activated by Admin!"));
-            }
-          }
-        },
-        err => console.warn("License listener notice:", err?.message || err)
+      const shortId = ensureShortNidhiId(appState.profile?.accountId || user.uid);
+      appState.profile.accountId = shortId;
+
+      // Listen on BOTH short Nidhi ID (NIDHI-IND-XXXXXX) AND Firebase UID
+      unsubscribeLicenseShort = onSnapshot(
+        doc(db, "artifacts", appId, "public", "data", "pro_licenses", shortId),
+        applyLicenseSnapshot,
+        err => console.warn("Short ID license listener:", err?.message || err)
+      );
+
+      unsubscribeLicenseUid = onSnapshot(
+        doc(db, "artifacts", appId, "public", "data", "pro_licenses", user.uid),
+        applyLicenseSnapshot,
+        err => console.warn("UID license listener:", err?.message || err)
       );
 
       const docRef = getUserStateDocRef(user.uid);
@@ -5480,7 +5489,8 @@
             if (!user.isAnonymous && user.displayName) {
               normalized.profile.name = user.displayName;
               normalized.profile.email = user.email || normalized.profile.email;
-              normalized.profile.accountId = user.uid;
+              normalized.profile.firebaseUid = user.uid;
+              normalized.profile.accountId = ensureShortNidhiId(normalized.profile.accountId || user.uid);
               if (user.photoURL) normalized.profile.avatarUrl = user.photoURL;
             }
             appState = normalized;
@@ -5513,7 +5523,8 @@
           if (!existingSnap.exists()) {
             localBackupBeforeSwitch.profile.name = cred.user.displayName || localBackupBeforeSwitch.profile.name;
             localBackupBeforeSwitch.profile.email = cred.user.email || localBackupBeforeSwitch.profile.email;
-            localBackupBeforeSwitch.profile.accountId = cred.user.uid;
+            localBackupBeforeSwitch.profile.firebaseUid = cred.user.uid;
+            localBackupBeforeSwitch.profile.accountId = ensureShortNidhiId(localBackupBeforeSwitch.profile.accountId || cred.user.uid);
             if (cred.user.photoURL) localBackupBeforeSwitch.profile.avatarUrl = cred.user.photoURL;
             await setDoc(targetRef, localBackupBeforeSwitch, { merge: true });
           }
@@ -5556,7 +5567,8 @@
         if (!user.isAnonymous && user.displayName) {
           appState.profile.name = user.displayName;
           appState.profile.email = user.email || appState.profile.email;
-          appState.profile.accountId = user.uid;
+          appState.profile.firebaseUid = user.uid;
+          appState.profile.accountId = ensureShortNidhiId(appState.profile.accountId || user.uid);
           if (user.photoURL) appState.profile.avatarUrl = user.photoURL;
           appState.onboarding.loginCompleted = true;
           updateOnboardingAndMenuUi();
