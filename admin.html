@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nidhi AI — Admin Control Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />a
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -43,6 +43,9 @@
     </div>
   </div>
 
+  <!-- Admin Status Toast Banner -->
+  <div id="adminToastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white text-black font-black text-xs shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
   <!-- Main Admin Workspace -->
   <div class="max-w-5xl mx-auto space-y-4">
     <!-- Top Header -->
@@ -54,11 +57,20 @@
           <p class="text-[11px] text-zinc-400">Company Support: +91 9994241776 • Live Firestore Sync</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="adminConnBadge" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black">CONNECTING...</span>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="adminGoogleLoginBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white text-black text-xs font-black cursor-pointer">
+          G Admin Sign-In
+        </button>
+        <span id="adminConnBadge" class="px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-[10px] font-black">CONNECTING...</span>
         <button id="adminLockBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-black cursor-pointer">🔒 Lock</button>
       </div>
     </header>
+
+    <!-- Firebase Diagnostics / Permission Alert Banner -->
+    <div id="adminDiagnosticBox" class="hidden admin-card p-3.5 border-2 border-red-500/50 bg-red-950/30 text-xs space-y-1">
+      <div class="font-black text-red-400" id="adminDiagTitle">⚠️ Firebase Connection Notice</div>
+      <p class="text-zinc-300 text-[11px] leading-relaxed" id="adminDiagMsg"></p>
+    </div>
 
     <!-- Stats Row -->
     <section class="grid grid-cols-3 gap-3 text-center">
@@ -76,14 +88,19 @@
       </div>
     </section>
 
-    <!-- Instant 1-Click Pro Activation by Customer ID / UID -->
+    <!-- Instant 1-Click Pro Activation by Customer ID -->
     <section class="admin-card p-4 space-y-3 border border-yellow-500/35">
-      <div>
-        <h2 class="text-sm font-black text-yellow-400">⚡ 1-Click Pro ₹99 Activation (By Customer Nidhi ID / UID)</h2>
-        <p class="text-[11px] text-zinc-400 mt-0.5">கஸ்டமர் WhatsApp-ல் அனுப்பும் Nidhi ID அல்லது UID-ஐ இங்கே பேஸ்ட் செய்து Activate அழுத்தினால், அவர்களின் ஆப்பில் உடனே Pro திறந்துவிடும்.</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-black text-yellow-400">⚡ 1-Click Pro ₹99 Activation (By Customer Nidhi ID)</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">கஸ்டமர் WhatsApp-ல் அனுப்பும் <strong>NIDHI-IND-XXXXXX</strong> ID-ஐ இங்கே பேஸ்ட் செய்து Activate அழுத்தவும்.</p>
+        </div>
+        <div class="text-[10px] px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 font-black">
+          Universal Offline Key: <span class="text-white select-all">NIDHI99PRO</span>
+        </div>
       </div>
       <div class="flex flex-col sm:flex-row gap-2">
-        <input id="directActivateUidInput" type="text" placeholder="Paste Customer Nidhi ID / UID here..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-bold outline-none focus:border-yellow-400" />
+        <input id="directActivateUidInput" type="text" placeholder="உம்: NIDHI-IND-849201" class="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-bold outline-none focus:border-yellow-400" />
         <button id="directActivateProBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-black font-black text-xs cursor-pointer">
           ✅ Activate Pro ₹99
         </button>
@@ -96,8 +113,11 @@
     <!-- Customer Directory List -->
     <section class="admin-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-black">👥 Registered Nidhi AI Customers</h2>
-        <input id="customerSearchInput" type="text" placeholder="Search name, phone, ID..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-bold outline-none" />
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-black">👥 Registered Nidhi AI Customers</h2>
+          <button id="manualRefreshCustomersBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-white/15 text-[10px] font-black cursor-pointer">🔄 Refresh</button>
+        </div>
+        <input id="customerSearchInput" type="text" placeholder="Search name, phone, NIDHI-IND-..." class="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-bold outline-none" />
       </div>
       <div id="customersTableList" class="space-y-2 max-h-[55vh] overflow-y-auto">
         <div class="text-xs text-zinc-400 py-6 text-center">Loading customer directory...</div>
@@ -107,8 +127,22 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDocs,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const fallbackConfig = {
       apiKey: "AIzaSyC54fexgOn73mgkzmYkw4tf3wD9MN13bYg",
@@ -130,8 +164,30 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
 
     let allCustomers = [];
+
+    function showAdminToast(msg) {
+      const el = document.getElementById("adminToastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.opacity = "1";
+      clearTimeout(window.__admToastTimer);
+      window.__admToastTimer = setTimeout(() => { el.style.opacity = "0"; }, 3000);
+    }
+
+    function showDiagError(title, msg) {
+      const box = document.getElementById("adminDiagnosticBox");
+      if (!box) return;
+      document.getElementById("adminDiagTitle").textContent = title;
+      document.getElementById("adminDiagMsg").textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function hideDiagError() {
+      document.getElementById("adminDiagnosticBox")?.classList.add("hidden");
+    }
 
     // Admin PIN Gate (Default PIN: 9994)
     const gate = document.getElementById("adminLoginGate");
@@ -154,25 +210,78 @@
       gate.classList.remove("hidden");
     });
 
+    document.getElementById("adminGoogleLoginBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+        hideDiagError();
+        showAdminToast("✅ Admin Google Account Signed In!");
+      } catch (e) {
+        showDiagError("⚠️ Google Sign-In Notice", e?.message || "Enable Google Sign-In in Firebase Console");
+      }
+    });
+
+    async function ensureAuthenticated() {
+      if (auth.currentUser) return auth.currentUser;
+      try {
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          return cred.user;
+        }
+        const cred = await signInAnonymously(auth);
+        return cred.user;
+      } catch (err) {
+        showDiagError(
+          "⚠️ Firebase Authentication அமைப்பு தேவை",
+          `Firebase Console -> Authentication -> Sign-in method-ல் 'Anonymous' அல்லது 'Google' ஆன் செய்யவும். (${err?.code || err?.message})`
+        );
+        return null;
+      }
+    }
+
     async function setCustomerProStatus(targetId, makePro) {
-      const cleanId = String(targetId || "").trim();
-      if (!cleanId) return;
-      const nowStr = new Date().toISOString().slice(0, 10);
+      const raw = String(targetId || "").trim();
+      if (!raw) {
+        showAdminToast("⚠️ தயவுசெய்து Customer Nidhi ID-ஐ உள்ளிடவும்!");
+        return;
+      }
+      const normalizedId = raw.toUpperCase().startsWith("NIDHI-IND-") ? raw.toUpperCase() : raw;
+      const user = await ensureAuthenticated();
+      if (!user) return;
 
-      // 1. Write to public license registry so customer app unlocks instantly in real time
-      await setDoc(doc(db, "artifacts", appId, "public", "data", "pro_licenses", cleanId), {
-        targetId: cleanId,
-        isPro: Boolean(makePro),
-        plan: "PRO_99",
-        updatedAt: Date.now(),
-        activatedDate: makePro ? nowStr : ""
-      }, { merge: true });
+      try {
+        const nowStr = new Date().toISOString().slice(0, 10);
 
-      // 2. Also update public customer directory status
-      await setDoc(doc(db, "artifacts", appId, "public", "data", "customers", cleanId), {
-        isPro: Boolean(makePro),
-        proUpdatedAt: Date.now()
-      }, { merge: true });
+        // 1. Write to public license registry
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "pro_licenses", normalizedId), {
+          targetId: normalizedId,
+          isPro: Boolean(makePro),
+          plan: "PRO_99",
+          updatedAt: Date.now(),
+          activatedDate: makePro ? nowStr : ""
+        }, { merge: true });
+
+        // 2. Also update customer directory record
+        await setDoc(doc(db, "artifacts", appId, "public", "data", "customers", normalizedId), {
+          accountId: normalizedId,
+          isPro: Boolean(makePro),
+          proUpdatedAt: Date.now(),
+          lastSeen: Date.now()
+        }, { merge: true });
+
+        hideDiagError();
+        showAdminToast(
+          makePro
+            ? `👑 ${normalizedId} வெற்றிகரமாக PRO (₹99) ஆக செயல்படுத்தப்பட்டது!`
+            : `⏸️ ${normalizedId} Pro சந்தா இடைநிறுத்தப்பட்டது.`
+        );
+        await fetchCustomersOnce();
+      } catch (err) {
+        showDiagError(
+          "❌ Firestore Write Permission Error",
+          `Firebase Console -> Firestore Database -> Rules-ல் 'allow read, write: if request.auth != null;' என உள்ளதா எனச் சரிபார்க்கவும். (${err?.message || err})`
+        );
+        showAdminToast("❌ Activation Failed! கீழே உள்ள சிவப்பு அறிவிப்பைப் பார்க்கவும்.");
+      }
     }
 
     function renderCustomers() {
@@ -191,7 +300,7 @@
 
       const listEl = document.getElementById("customersTableList");
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="text-xs text-zinc-400 py-6 text-center">No customers found yet.</div>`;
+        listEl.innerHTML = `<div class="text-xs text-zinc-400 py-6 text-center">No customers found yet. Paste any Customer ID above to activate immediately.</div>`;
         return;
       }
 
@@ -207,7 +316,7 @@
                 </span>
               </div>
               <div class="text-[10.5px] text-zinc-400 mt-0.5">
-                ID: <strong class="text-white select-all">${cid}</strong> ${c.phone ? `• 📱 +91 ${c.phone}` : ""} ${c.email ? `• ${c.email}` : ""}
+                Nidhi ID: <strong class="text-emerald-400 select-all">${cid}</strong> ${c.phone ? `• 📱 +91 ${c.phone}` : ""} ${c.email ? `• ${c.email}` : ""}
               </div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -221,12 +330,34 @@
       }).join("");
     }
 
+    async function fetchCustomersOnce() {
+      try {
+        const snap = await getDocs(collection(db, "artifacts", appId, "public", "data", "customers"));
+        allCustomers = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+        renderCustomers();
+      } catch (e) {}
+    }
+
     document.getElementById("customerSearchInput").addEventListener("input", renderCustomers);
+    document.getElementById("manualRefreshCustomersBtn").addEventListener("click", async () => {
+      await fetchCustomersOnce();
+      showAdminToast("🔄 Customer list refreshed!");
+    });
 
     document.getElementById("directActivateProBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("directActivateProBtn");
       const idVal = document.getElementById("directActivateUidInput").value.trim();
-      if (!idVal) return;
+      if (!idVal) {
+        showAdminToast("⚠️ Customer Nidhi ID-ஐ உள்ளிடவும்!");
+        return;
+      }
+      btn.textContent = "Activating...";
+      btn.disabled = true;
       await setCustomerProStatus(idVal, true);
+      btn.textContent = "✅ Activate Pro ₹99";
+      btn.disabled = false;
       document.getElementById("directActivateUidInput").value = "";
     });
 
@@ -241,26 +372,37 @@
       const btn = e.target.closest("[data-toggle-cust]");
       if (!btn) return;
       const [cid, flag] = btn.getAttribute("data-toggle-cust").split(":");
+      btn.textContent = "...";
       await setCustomerProStatus(cid, flag === "1");
     });
 
-    (async function initAdmin() {
-      if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-        await signInWithCustomToken(auth, __initial_auth_token);
-      } else {
-        await signInAnonymously(auth);
+    onAuthStateChanged(auth, user => {
+      const badge = document.getElementById("adminConnBadge");
+      if (user) {
+        badge.textContent = user.isAnonymous ? "CONNECTED (GUEST) ✓" : `ADMIN: ${user.email || "CONNECTED"} ✓`;
+        badge.className = "px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-black";
       }
-      document.getElementById("adminConnBadge").textContent = "LIVE CONNECTED ✓";
+    });
+
+    (async function initAdmin() {
+      const user = await ensureAuthenticated();
+      if (!user) return;
 
       onSnapshot(
         collection(db, "artifacts", appId, "public", "data", "customers"),
         snap => {
+          hideDiagError();
           allCustomers = snap.docs
             .map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
           renderCustomers();
         },
-        err => console.warn("Admin listener:", err?.message || err)
+        err => {
+          showDiagError(
+            "⚠️ Firestore Read Notice",
+            `Firebase Console-ல் Firestore Database உருவாக்கப்பட்டு Rules அனுமதிக்கப்பட்டுள்ளதா எனச் சரிபார்க்கவும். (${err?.message || err})`
+          );
+        }
       );
     })();
   </script>
