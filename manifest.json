@@ -1,28 +1,12 @@
 {
-  "name": "Nidhi AI — Personal Wealth Tracker",
-  "short_name": "Nidhi AI",
-  "description": "Bilingual (Tamil/English) Personal Wealth Tracker by Natrax.AI Global with Cloud Firestore Sync and ₹49/mo Pro.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#070510",
-  "theme_color": "#070510",
-  "lang": "ta-IN",
+  "background_color": "#ffffff",
   "dir": "ltr",
-  "categories": ["finance", "productivity", "utilities"],
-  "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "display": "standalone",
+  "name": "Nidhi AI",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Nidhi AI",
+  "start_url": "/https://natraxglobal.github.io/Nidhi-AI-Customer-App/",
+  "theme_color": "#ffffff",
+  "description": "Nidhi AI Personal Wealth Tracker"
 }
