@@ -543,6 +543,42 @@ main, section, .surface-card, .overview-gradient {
   }
 }
 /* === END: MOBILE OVERFLOW & EQUAL FONT LOCK === */
+    /* === START: MARIO QUEST MOBILE ALIGNMENT === */
+#sec-wealth-stages,
+#sec-wealth-stages * {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 639px) {
+  #sec-wealth-stages {
+    padding: 0.75rem !important;
+    overflow: hidden;
+  }
+
+  #sec-wealth-stages .mario-stage,
+  #sec-wealth-stages [class*="mario"],
+  #sec-wealth-stages canvas,
+  #sec-wealth-stages svg {
+    max-width: 100% !important;
+    height: auto;
+  }
+
+  #sec-wealth-stages h2,
+  #sec-wealth-stages h3 {
+    font-size: 0.85rem !important;
+    line-height: 1.25 !important;
+    white-space: normal;
+  }
+
+  #sec-wealth-stages p,
+  #sec-wealth-stages span {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+  }
+}
+/* === END: MARIO QUEST MOBILE ALIGNMENT === */
   </style>
 </head>
 <body class="min-h-screen pb-24 antialiased">
