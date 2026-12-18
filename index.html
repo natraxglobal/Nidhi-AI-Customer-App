@@ -602,6 +602,39 @@ main, section, .surface-card, .overview-gradient {
   }
 }
 /* === END: MARIO STAGE & DAILY QUEST FIT === */
+    @media (max-width: 639px) {
+  /* 1. கீழ் Navigation label உடையாமல் இருக்க */
+  nav a,
+  nav button,
+  [role="tablist"] button {
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  /* 2. கார்டுக்குள் உள்ள நீண்ட தமிழ்/ஆங்கில வரிகள் வெட்டுப்படாமல் இருக்க */
+  .surface-card,
+  .surface-card * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .surface-card p,
+  .surface-card li,
+  [class*="ai-"] p,
+  [class*="ai-"] li {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+
+  /* 3. Floating AI பொத்தான் கீழ் வரிகளை மறைக்காமல் இருக்க */
+  body {
+    padding-bottom: 92px !important;
+  }
+}
   </style>
 </head>
 <body class="min-h-screen pb-24 antialiased">
