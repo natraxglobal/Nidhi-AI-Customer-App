@@ -635,6 +635,23 @@ main, section, .surface-card, .overview-gradient {
     padding-bottom: 92px !important;
   }
 }
+    @media (max-width: 639px) {
+  .surface-card p,
+  .surface-card div,
+  [class*="card"] p {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  /* Floating AI பொத்தானை மொபைலில் சற்று மேலே/சிறியதாக வைக்க */
+  [class*="fab"],
+  [class*="mascot"],
+  [class*="assistant-btn"] {
+    bottom: 76px !important;
+    transform: scale(0.88);
+    transform-origin: bottom right;
+  }
+}
   </style>
 </head>
 <body class="min-h-screen pb-24 antialiased">
