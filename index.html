@@ -543,42 +543,37 @@ main, section, .surface-card, .overview-gradient {
   }
 }
 /* === END: MOBILE OVERFLOW & EQUAL FONT LOCK === */
-    /* === START: MARIO QUEST MOBILE ALIGNMENT === */
-#sec-wealth-stages,
-#sec-wealth-stages * {
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
+   /* === START: MARIO STAGE & DAILY QUEST FIT === */
 @media (max-width: 639px) {
-  #sec-wealth-stages {
-    padding: 0.75rem !important;
-    overflow: hidden;
+  #sec-wealth-stages .flex,
+  #sec-wealth-stages .grid {
+    min-width: 0;
   }
 
-  #sec-wealth-stages .mario-stage,
-  #sec-wealth-stages [class*="mario"],
-  #sec-wealth-stages canvas,
-  #sec-wealth-stages svg {
+  #sec-wealth-stages .grid-cols-5,
+  #sec-wealth-stages [class*="stage"] {
+    gap: 0.2rem !important;
+  }
+
+  #sec-wealth-stages [class*="stage"] span,
+  #sec-wealth-stages [class*="stage"] div {
+    font-size: 0.58rem !important;
+    line-height: 1.05 !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+
+  #sec-wealth-stages button,
+  #sec-wealth-stages [class*="daily-quest"],
+  #sec-wealth-stages [class*="quest-btn"] {
     max-width: 100% !important;
-    height: auto;
-  }
-
-  #sec-wealth-stages h2,
-  #sec-wealth-stages h3 {
-    font-size: 0.85rem !important;
-    line-height: 1.25 !important;
-    white-space: normal;
-  }
-
-  #sec-wealth-stages p,
-  #sec-wealth-stages span {
-    font-size: 0.72rem !important;
-    line-height: 1.25 !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    font-size: 0.65rem !important;
+    padding: 0.35rem 0.55rem !important;
   }
 }
-/* === END: MARIO QUEST MOBILE ALIGNMENT === */
+/* === END: MARIO STAGE & DAILY QUEST FIT === */
   </style>
 </head>
 <body class="min-h-screen pb-24 antialiased">
@@ -821,7 +816,7 @@ main, section, .surface-card, .overview-gradient {
 
       <!-- LEFT COLUMN -->
       <div class="lg:col-span-6 space-y-4 min-w-0">
-        <!-- 0. Nidhi Wealth Quest (5 Stages + Super Mario + XP + Coins + Streak) -->
+        <!-- 0. Your Current financial status (5 Stages + Super Mario + XP + Coins + Streak) -->
         <section id="sec-wealth-stages" class="surface-card p-4 space-y-3 border border-purple-500/30">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
