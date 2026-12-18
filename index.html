@@ -500,6 +500,22 @@
 }
 /* === END: PAYTM MODEL QUICK ACTIONS === */
     @media (max-width: 639px) {
+    .surface-card .flex,
+    .card-header,
+    [class*="card-head"] {
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .surface-card h2,
+    .surface-card h3 {
+      flex: 1 1 100%;
+      max-width: 100%;
+      writing-mode: horizontal-tb !important;
+      word-break: normal !important;
+      overflow-wrap: break-word !important;
+    }
+  }
+    @media (max-width: 639px) {
     h1, h2, h3, .section-title, [class*="title"] {
       min-width: 0;
       word-break: normal;
