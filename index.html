@@ -3709,7 +3709,7 @@ main, section, .surface-card, .overview-gradient {
           id: "drawdown",
           mood: "sad",
           color: "#ef4444",
-          name: t("டிராடவுன்", "Draw"),
+          name: t("இழப்பு", "Draw"),
           fullTitle: t("1. Drawdown Phase (டிராடவுன் நிலை)", "1. Drawdown Phase (Minus / Debt Pressure)"),
           desc: m.netWorth < 0
             ? t(`தற்போதைய நிகர மதிப்பு ${formatINR(m.netWorth)} & கடன் ${formatINR(m.totalDebtRem)}. செலவைக் கட்டுப்படுத்தி சேமிப்பைத் தொடங்குங்கள்!`, `Current Net Worth ${formatINR(m.netWorth)} & Debt ${formatINR(m.totalDebtRem)}. Start saving to enter Recovery!`)
@@ -3719,7 +3719,7 @@ main, section, .surface-card, .overview-gradient {
           id: "recovery",
           mood: "recovery",
           color: "#f97316",
-          name: t("ரெக்கவரி", "Recovery"),
+          name: t("மீட்பு", "Recovery"),
           fullTitle: t("2. Recovery Zone (மீட்பு நிலை)", "2. Recovery Zone (Debt Reduction & Buffer)"),
           desc: t(`நல்ல தொடக்கம்! ${formatCompactINR(stage1Tgt * 0.25)} நிகர மதிப்பை எட்டினால் Process நிலைக்குத் தாவலாம்.`, `Great start! Reach ${formatCompactINR(stage1Tgt * 0.25)} Net Worth to unlock Process Zone.`)
         },
