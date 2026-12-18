@@ -499,6 +499,18 @@
   .nidhi-qa-label { font-size: 0.6rem; line-height: 1.12; }
 }
 /* === END: PAYTM MODEL QUICK ACTIONS === */
+    @media (max-width: 639px) {
+    h1, h2, h3, .section-title, [class*="title"] {
+      min-width: 0;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .pro-badge, [class*="pro"] {
+      white-space: nowrap !important;
+      writing-mode: horizontal-tb !important;
+      flex-shrink: 0;
+    }
+  }
     /* === START: MOBILE OVERFLOW & EQUAL FONT LOCK === */
 html, body {
   max-width: 100%;
